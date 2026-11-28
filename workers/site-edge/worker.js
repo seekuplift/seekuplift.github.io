@@ -3,8 +3,9 @@
 // fetch     — the app shares https://seekuplift.com/token/<mint> and /news/<id>. Android App
 //             Links open those in the app on a Seeker; everywhere else GitHub Pages has no such
 //             route, so this forwards them to the web app, keeping path and query (e.g. ?c=).
-// scheduled — every 5 min, probes the web app and the landing page and reports to the
-//             healthchecks.io check `synthetic-web` (PagerDuty on /fail or a missed ping).
+// scheduled — every 5 min, probes the web app, the landing page and the agent skill site and
+//             reports to the healthchecks.io check `synthetic-web` (PagerDuty on /fail or a
+//             missed ping); a /fail body names the failing target.
 //
 // No secrets live here: HC_PING_URL is a Worker secret (`wrangler secret put HC_PING_URL`).
 
@@ -61,6 +62,16 @@ async function probeLanding() {
   if (!html.includes('<title>Seek Uplift')) throw new Error('seekuplift.com / missing title');
 }
 
+// skill.seekuplift.com is a CNAME to app-api, so the load balancer follows the backend's /health,
+// not the skill service: a crashed skill service on a healthy backend host would 502 unnoticed.
+// skill.json is served by the skill service itself and costs no RPC reads (/api/configs does).
+async function probeSkill() {
+  const res = await get('https://skill.seekuplift.com/skill.json');
+  if (res.status !== 200) throw new Error(`skill.json -> ${res.status}`);
+  const body = await res.json().catch(() => null);
+  if (body?.name !== 'seekuplift-launchpad') throw new Error('skill.json missing name');
+}
+
 // One retry per probe, so a single dropped request does not page.
 async function withRetry(probe) {
   try {
@@ -73,7 +84,7 @@ async function withRetry(probe) {
 
 export async function runProbes(env) {
   const failures = [];
-  for (const probe of [probeApp, probeLanding]) {
+  for (const probe of [probeApp, probeLanding, probeSkill]) {
     try {
       await withRetry(probe);
     } catch (err) {

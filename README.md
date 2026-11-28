@@ -18,6 +18,7 @@ GitHub Pages site for `seekuplift.com`.
   deploy with `npx wrangler deploy` from that folder). It 302-redirects `seekuplift.com/token/*`
   and `/news/*` to `app.seekuplift.com` with path and query kept, because shared links 404 on
   Pages outside a Seeker with the app installed. Its 5-minute cron probes
-  `https://app.seekuplift.com/` (plus its entry bundle) and `https://seekuplift.com/` and pings
-  the healthchecks.io check `synthetic-web`, which pages PagerDuty on failure or a missed ping.
+  `https://app.seekuplift.com/` (plus its entry bundle), `https://seekuplift.com/` and
+  `https://skill.seekuplift.com/skill.json`, and pings the healthchecks.io check `synthetic-web`,
+  which pages PagerDuty on failure or a missed ping. A failure's ping body names the target.
   The ping URL is the Worker secret `HC_PING_URL`.
