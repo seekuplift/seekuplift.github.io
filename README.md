@@ -27,7 +27,7 @@ GitHub Pages site for `seekuplift.com`.
   the message in its screen headers, dismissible per notice `id`. It does not depend on the
   backend. From `workers/site-edge/`:
   - show: `npx wrangler kv key put --binding=SERVICE_NOTICE --remote current
-    '{"id":"2026-12-01-slow","message":"Trading is slow right now. We're on it.","level":"warning"}'`
+    '{"id":"2026-12-01-slow","message":"Trading is slow right now. We are on it.","level":"warning"}'`
     (`level` is `warning` or `info`; optional `"expiresAt":"<ISO time>"`; message up to 280
     characters; use a new `id` for a new message so people who dismissed the old one see it).
   - clear: `npx wrangler kv key delete --binding=SERVICE_NOTICE --remote current`.
