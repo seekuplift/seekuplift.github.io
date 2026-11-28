@@ -14,3 +14,10 @@ GitHub Pages site for `seekuplift.com`.
   `Content-Type: application/json` on `/.well-known/assetlinks.json`. Phantom's identity check
   (solana-mobile digital-asset-links) rejects GitHub Pages' `application/json; charset=utf-8`,
   so don't remove that rule.
+- `workers/site-edge/` — Cloudflare Worker `seekuplift-site-edge` (not served by Pages logic;
+  deploy with `npx wrangler deploy` from that folder). It 302-redirects `seekuplift.com/token/*`
+  and `/news/*` to `app.seekuplift.com` with path and query kept, because shared links 404 on
+  Pages outside a Seeker with the app installed. Its 5-minute cron probes
+  `https://app.seekuplift.com/` (plus its entry bundle) and `https://seekuplift.com/` and pings
+  the healthchecks.io check `synthetic-web`, which pages PagerDuty on failure or a missed ping.
+  The ping URL is the Worker secret `HC_PING_URL`.

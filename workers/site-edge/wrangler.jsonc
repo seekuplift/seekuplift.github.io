@@ -1,0 +1,13 @@
+// Deploy: cd workers/site-edge && npx wrangler deploy
+// Secret: npx wrangler secret put HC_PING_URL   (healthchecks.io check `synthetic-web`)
+{
+  "name": "seekuplift-site-edge",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "seekuplift.com/token/*", "zone_name": "seekuplift.com" },
+    { "pattern": "seekuplift.com/news/*", "zone_name": "seekuplift.com" }
+  ],
+  "triggers": { "crons": ["*/5 * * * *"] }
+}
