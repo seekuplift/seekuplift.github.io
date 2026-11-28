@@ -7,7 +7,9 @@
   "workers_dev": false,
   "routes": [
     { "pattern": "seekuplift.com/token/*", "zone_name": "seekuplift.com" },
-    { "pattern": "seekuplift.com/news/*", "zone_name": "seekuplift.com" }
+    { "pattern": "seekuplift.com/news/*", "zone_name": "seekuplift.com" },
+    { "pattern": "seekuplift.com/service-notice.json", "zone_name": "seekuplift.com" }
   ],
+  "kv_namespaces": [{ "binding": "SERVICE_NOTICE", "id": "9f5ac73b3be14a7d827dd95505a364d9" }],
   "triggers": { "crons": ["*/5 * * * *"] }
 }

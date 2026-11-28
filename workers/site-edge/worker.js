@@ -1,6 +1,8 @@
 // seekuplift-site-edge: Cloudflare Worker for the seekuplift.com zone.
 //
-// fetch     — the app shares https://seekuplift.com/token/<mint> and /news/<id>. Android App
+// fetch     — /service-notice.json serves the operator's in-app status banner from Workers KV
+//             (key `current` in SERVICE_NOTICE), so it works when the backend does not.
+//             The app shares https://seekuplift.com/token/<mint> and /news/<id>. Android App
 //             Links open those in the app on a Seeker; everywhere else GitHub Pages has no such
 //             route, so this forwards them to the web app, keeping path and query (e.g. ?c=).
 // scheduled — every 5 min, probes the web app, the landing page and the agent skill site and
@@ -18,8 +20,45 @@ export function redirectTarget(requestUrl) {
   return `${APP_ORIGIN}${url.pathname}${url.search}`;
 }
 
+const NOTICE_PATH = '/service-notice.json';
+const NOTICE_MAX_MESSAGE = 280;
+
+// Operator input is validated here and again in the app; anything malformed or expired
+// serves as "no notice" rather than an error, so a typo can never break the banner.
+export function sanitizeNotice(value, now = Date.now()) {
+  if (!value || typeof value !== 'object') return null;
+  const id = typeof value.id === 'string' ? value.id.trim() : '';
+  const message = typeof value.message === 'string' ? value.message.trim() : '';
+  if (!id || id.length > 64 || !message || message.length > NOTICE_MAX_MESSAGE) return null;
+  const level = value.level === 'info' ? 'info' : 'warning';
+  let expiresAt;
+  if (value.expiresAt !== undefined) {
+    const at = typeof value.expiresAt === 'string' ? Date.parse(value.expiresAt) : NaN;
+    if (!Number.isFinite(at) || at <= now) return null;
+    expiresAt = new Date(at).toISOString();
+  }
+  return { id, message, level, ...(expiresAt ? { expiresAt } : {}) };
+}
+
+async function serviceNotice(env) {
+  let notice = null;
+  try {
+    notice = sanitizeNotice(await env.SERVICE_NOTICE?.get('current', { type: 'json', cacheTtl: 30 }));
+  } catch {
+    notice = null; // malformed JSON in KV
+  }
+  return new Response(JSON.stringify({ notice }), {
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'public, max-age=30',
+      'access-control-allow-origin': '*',
+    },
+  });
+}
+
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
+    if (new URL(request.url).pathname === NOTICE_PATH) return serviceNotice(env);
     const target = redirectTarget(request.url);
     // 302 (not 301): browsers cache 301s forever, and seekuplift.com may serve these itself later.
     if (target) return Response.redirect(target, 302);
