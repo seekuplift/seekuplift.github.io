@@ -15,9 +15,9 @@ GitHub Pages site for `seekuplift.com`.
   (solana-mobile digital-asset-links) rejects GitHub Pages' `application/json; charset=utf-8`,
   so don't remove that rule.
 - `workers/site-edge/` — Cloudflare Worker `seekuplift-site-edge` (not served by Pages logic;
-  deploy with `npx wrangler deploy` from that folder). It 302-redirects `seekuplift.com/token/*`
-  and `/news/*` to `app.seekuplift.com` with path and query kept, because shared links 404 on
-  Pages outside a Seeker with the app installed. Its 5-minute cron probes
+  deploy with `npx wrangler deploy` from that folder). It 302-redirects `seekuplift.com/token/*`,
+  `/news/*` and `/r/*` (username invite links, IF-A-5) to `app.seekuplift.com` with path and query
+  kept, because shared links 404 on Pages outside a Seeker with the app installed. Its 5-minute cron probes
   `https://app.seekuplift.com/` (plus its entry bundle), `https://seekuplift.com/` and
   `https://skill.seekuplift.com/skill.json`, and pings the healthchecks.io check `synthetic-web`,
   which pages PagerDuty on failure or a missed ping. A failure's ping body names the target.

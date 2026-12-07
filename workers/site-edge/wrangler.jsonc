@@ -7,6 +7,7 @@
   "workers_dev": false,
   "routes": [
     { "pattern": "seekuplift.com/token/*", "zone_name": "seekuplift.com" },
+    { "pattern": "seekuplift.com/r/*", "zone_name": "seekuplift.com" },
     { "pattern": "seekuplift.com/news/*", "zone_name": "seekuplift.com" },
     { "pattern": "seekuplift.com/service-notice.json", "zone_name": "seekuplift.com" }
   ],
