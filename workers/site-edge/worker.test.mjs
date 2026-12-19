@@ -19,6 +19,13 @@ test('/launch forwards exact, with or without slash and query', () => {
   assert.equal(t('/launch/?quote=x'), `${APP}/launch/?quote=x`);
 });
 
+test('/launch keeps both quote and r', () => {
+  const q = '?quote=Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh&r=stonklana';
+  assert.equal(t(`/launch${q}`), `${APP}/launch${q}`);
+  assert.equal(t('/launch?r=stonklana'), `${APP}/launch?r=stonklana`);
+  assert.equal(t('/token/ABC?r=stonklana'), `${APP}/token/ABC?r=stonklana`);
+});
+
 test('unrelated paths are not forwarded', () => {
   for (const p of ['/launcher', '/launch/extra', '/launchpad', '/', '/tokens/x', '/service-notice.json']) {
     assert.equal(t(p), null, p);
