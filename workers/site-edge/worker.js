@@ -3,7 +3,7 @@
 // fetch     — /service-notice.json serves the operator's in-app status banner from Workers KV
 //             (key `current` in SERVICE_NOTICE), so it works when the backend does not.
 //             The app shares https://seekuplift.com/token/<mint> and /news/<id>, and invite
-//             links are /r/<username> (IF-A-5). Android App Links open those in the app on a
+//             links are /r/<username> (IF-A-5); /launch?quote=<mint> opens Launch with a quote preselected. Android App Links open those in the app on a
 //             Seeker; everywhere else GitHub Pages has no such
 //             route, so this forwards them to the web app, keeping path and query (e.g. ?c=).
 // scheduled — every 5 min, probes the web app, the landing page and the agent skill site and
@@ -13,7 +13,8 @@
 // No secrets live here: HC_PING_URL is a Worker secret (`wrangler secret put HC_PING_URL`).
 
 const APP_ORIGIN = 'https://app.seekuplift.com';
-const SHARE_PATH = /^\/(token|news|r)\//;
+// /launch (exact, optional trailing slash) opens the Launch tab, e.g. /launch?quote=<mint>.
+const SHARE_PATH = /^\/(?:(?:token|news|r)\/|launch\/?$)/;
 
 export function redirectTarget(requestUrl) {
   const url = new URL(requestUrl);
