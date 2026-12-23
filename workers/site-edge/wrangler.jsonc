@@ -9,8 +9,8 @@
     { "pattern": "seekuplift.com/token/*", "zone_name": "seekuplift.com" },
     { "pattern": "seekuplift.com/r/*", "zone_name": "seekuplift.com" },
     { "pattern": "seekuplift.com/news/*", "zone_name": "seekuplift.com" },
-    { "pattern": "seekuplift.com/launch", "zone_name": "seekuplift.com" },
-    { "pattern": "seekuplift.com/launch/", "zone_name": "seekuplift.com" },
+    // Routes match the query string too, so an exact /launch misses /launch?quote=…; worker.js forwards only /launch.
+    { "pattern": "seekuplift.com/launch*", "zone_name": "seekuplift.com" },
     { "pattern": "seekuplift.com/service-notice.json", "zone_name": "seekuplift.com" }
   ],
   "kv_namespaces": [{ "binding": "SERVICE_NOTICE", "id": "9f5ac73b3be14a7d827dd95505a364d9" }],

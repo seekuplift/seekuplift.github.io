@@ -1,6 +1,7 @@
 // Run: node --test workers/site-edge/worker.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { redirectTarget } from './worker.js';
 
 const APP = 'https://app.seekuplift.com';
@@ -30,4 +31,9 @@ test('unrelated paths are not forwarded', () => {
   for (const p of ['/launcher', '/launch/extra', '/launchpad', '/', '/tokens/x', '/service-notice.json']) {
     assert.equal(t(p), null, p);
   }
+});
+
+test('the /launch route is a wildcard, so links with a query reach the worker', () => {
+  const config = readFileSync(new URL('./wrangler.jsonc', import.meta.url), 'utf8');
+  assert.match(config, /"pattern": "seekuplift\.com\/launch\*"/);
 });
